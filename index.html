@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر CD - إدارة الاشتراكات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --special-gold: #fffbeb;
+            --special-border: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 1.8rem;
+        }
+
+        /* Stats Section */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-bottom: 4px solid var(--primary);
+        }
+
+        .stat-card h3 { font-size: 0.9rem; color: var(--text-muted); }
+        .stat-card p { font-size: 1.5rem; font-weight: 700; color: var(--text-main); }
+
+        /* Forms Section */
+        .forms-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+
+        .card.special {
+            background: var(--special-gold);
+            border: 2px solid var(--special-border);
+        }
+
+        .card-header {
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h2 { font-size: 1.1rem; font-weight: 700; }
+
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.3s;
+        }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        input:disabled { background: #f1f5f9; cursor: not-allowed; }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-add { background: var(--primary); color: white; }
+        .btn-add:hover { background: var(--primary-dark); }
+
+        /* Controls Section */
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .search-box { flex: 1; min-width: 250px; }
+
+        /* Table Section */
+        .table-responsive {
+            background: white;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        th {
+            background: #f1f5f9;
+            padding: 15px;
+            text-align: right;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+        }
+
+        tr:hover { background-color: #f8fafc; }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .badge-paid { background: #d1fae5; color: #065f46; }
+        .badge-unpaid { background: #fee2e2; color: #991b1b; }
+        .badge-expired { background: #ffedd5; color: #9a3412; }
+
+        .actions-cell { display: flex; gap: 5px; flex-wrap: wrap; }
+        .btn-sm {
+            padding: 5px 8px;
+            font-size: 0.75rem;
+            border-radius: 5px;
+            cursor: pointer;
+            border: none;
+            color: white;
+        }
+
+        .bg-whatsapp { background: #25d366; }
+        .bg-image { background: #8b5cf6; }
+        .bg-pdf { background: #64748b; }
+        .bg-delete { background: var(--danger); }
+        .bg-pay { background: var(--success); }
+
+        /* Modal / Export Card Hidden */
+        #export-card-container {
+            position: fixed;
+            left: -9999px;
+            top: 0;
+        }
+
+        .export-card {
+            width: 400px;
+            background: white;
+            padding: 30px;
+            border: 2px solid #eee;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .export-card img.logo {
+            max-width: 120px;
+            margin-bottom: 15px;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            .forms-container { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>متجر CD - إدارة الاشتراكات</h1>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>إجمالي الزبائن</h3>
+                <p id="total-customers">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>مدفوع</h3>
+                <p id="total-paid" style="color: var(--success);">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>غير مدفوع</h3>
+                <p id="total-unpaid" style="color: var(--danger);">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>منتهي</h3>
+                <p id="total-expired" style="color: var(--accent);">0</p>
+            </div>
+        </div>
+
+        <div class="forms-container">
+            <div class="card special">
+                <div class="card-header">
+                    <h2>"المشترك" المميز ⭐</h2>
+                </div>
+                <div class="form-group">
+                    <label>الاسم</label>
+                    <input type="text" id="sp-name" placeholder="الاسم الكامل">
+                </div>
+                <div class="form-group">
+                    <label>رقم الواتساب</label>
+                    <input type="text" id="sp-phone" placeholder="07xxxxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label>حالة الدفع</label>
+                    <select id="sp-status">
+                        <option value="paid">تم الدفع</option>
+                        <option value="unpaid">لم يتم دفع</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>تاريخ البدء</label>
+                    <input type="date" id="sp-start" onchange="updateEndDate('sp')">
+                </div>
+                <div class="form-group">
+                    <label>تاريخ الانتهاء (+30 يوم)</label>
+                    <input type="date" id="sp-end" disabled>
+                </div>
+                <button class="btn btn-add" onclick="addCustomer('special')">إضافة مشترك ⭐</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>باقة (ChatGPT / Canva / CapCut)</h2>
+                </div>
+                <div class="form-group">
+                    <label>نوع الاشتراك</label>
+                    <select id="reg-type" onchange="updateEndDate('reg')">
+                        <option value="شهري">اشتراك شهري</option>
+                        <option value="3 أشهر">اشتراك 3 أشهر</option>
+                        <option value="سنوي">اشتراك سنوي</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>الباقة / الخدمة</label>
+                    <select id="reg-service">
+                        <option value="ChatGPT">ChatGPT Plus</option>
+                        <option value="Canva">Canva Pro</option>
+                        <option value="CapCut">CapCut Pro</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>الاسم</label>
+                    <input type="text" id="reg-name" placeholder="الاسم الكامل">
+                </div>
+                <div class="form-group">
+                    <label>الواتساب</label>
+                    <input type="text" id="reg-phone" placeholder="07xxxxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label>الإيميل</label>
+                    <input type="email" id="reg-email" placeholder="example@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label>المبلغ (دينار)</label>
+                    <input type="number" id="reg-price" placeholder="15000">
+                </div>
+                <div class="form-group">
+                    <label>تاريخ البدء</label>
+                    <input type="date" id="reg-start" onchange="updateEndDate('reg')">
+                </div>
+                <div class="form-group">
+                    <label>تاريخ الانتهاء</label>
+                    <input type="date" id="reg-end" disabled>
+                </div>
+                <button class="btn btn-add" onclick="addCustomer('regular')">إضافة الزبون</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <input type="text" id="search" class="search-box" placeholder="بحث بالاسم، الهاتف، أو الإيميل..." oninput="renderTable()">
+            <select id="filter-type" style="width: auto;" onchange="renderTable()">
+                <option value="all">كل الاشتراكات</option>
+                <option value="مشترك">المشتركين ⭐</option>
+                <option value="شهري">شهري</option>
+                <option value="3 أشهر">3 أشهر</option>
+                <option value="سنوي">سنوي</option>
+            </select>
+            <button class="btn-sm bg-pdf" style="padding: 10px;" onclick="exportCSV()">تصدير CSV</button>
+            <button class="btn-sm bg-delete" style="padding: 10px;" onclick="deleteAll()">حذف الكل</button>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>النوع/الخدمة</th>
+                        <th>الاسم</th>
+                        <th>الواتساب</th>
+                        <th>الإيميل</th>
+                        <th>المبلغ</th>
+                        <th>البداية</th>
+                        <th>النهاية</th>
+                        <th>الحالة</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="export-card-container">
+        <div id="capture-area" class="export-card">
+            <div id="logo-container"></div>
+            <h2 style="color: var(--primary); margin-bottom: 5px;">متجر CD</h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">بطاقة اشتراك رقمية</p>
+            <hr style="margin-bottom: 20px; border: 0; border-top: 1px solid #eee;">
+            <div id="export-content" style="text-align: right; font-size: 1rem;"></div>
+            <div style="margin-top: 30px; font-size: 0.8rem; color: var(--text-muted);">
+                Instagram: 8j_37 | WhatsApp: 07728257333
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- LOGO DATA ---
+        // ضع كود الـ Base64 الخاص باللوقو هنا
+        const LOGO_DATA_URI = ""; 
+
+        // --- Core Data ---
+        let customers = JSON.parse(localStorage.getItem('cd_store_customers')) || [];
+
+        // --- Date Helper ---
+        function getTodayStr() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        // Initialize Dates
+        document.getElementById('sp-start').value = getTodayStr();
+        document.getElementById('reg-start').value = getTodayStr();
+        updateEndDate('sp');
+        updateEndDate('reg');
+
+        function updateEndDate(prefix) {
+            const start = document.getElementById(`${prefix}-start`).value;
+            if(!start) return;
+
+            let date = new Date(start);
+            if(prefix === 'sp') {
+                date.setDate(date.getDate() + 30);
+            } else {
+                const type = document.getElementById('reg-type').value;
+                if(type === 'شهري') date.setMonth(date.getMonth() + 1);
+                else if(type === '3 أشهر') date.setMonth(date.getMonth() + 3);
+                else if(type === 'سنوي') date.setFullYear(date.getFullYear() + 1);
+            }
+            document.getElementById(`${prefix}-end`).value = date.toISOString().split('T')[0];
+        }
+
+        // --- Functions ---
+        function saveToLocal() {
+            localStorage.setItem('cd_store_customers', JSON.stringify(customers));
+            renderTable();
+            updateStats();
+        }
+
+        function addCustomer(mode) {
+            let customer = { id: crypto.randomUUID() };
+
+            if(mode === 'special') {
+                const name = document.getElementById('sp-name').value;
+                const phone = document.getElementById('sp-phone').value;
+                if(!name || !phone) return alert("يرجى ملء الاسم والهاتف");
+
+                customer.type = 'مشترك';
+                customer.service = 'عضوية ⭐';
+                customer.name = name;
+                customer.phone = phone;
+                customer.email = '-';
+                customer.price = '-';
+                customer.status = document.getElementById('sp-status').value;
+                customer.start = document.getElementById('sp-start').value;
+                customer.end = document.getElementById('sp-end').value;
+            } else {
+                const name = document.getElementById('reg-name').value;
+                const phone = document.getElementById('reg-phone').value;
+                const email = document.getElementById('reg-email').value;
+                const price = document.getElementById('reg-price').value;
+                if(!name || !phone || !email || !price) return alert("يرجى ملء كافة الحقول");
+
+                customer.type = document.getElementById('reg-type').value;
+                customer.service = document.getElementById('reg-service').value;
+                customer.name = name;
+                customer.phone = phone;
+                customer.email = email;
+                customer.price = price;
+                customer.status = 'unpaid';
+                customer.start = document.getElementById('reg-start').value;
+                customer.end = document.getElementById('reg-end').value;
+            }
+
+            customers.push(customer);
+            saveToLocal();
+            // Clear inputs
+            if(mode === 'special') { document.getElementById('sp-name').value = ''; document.getElementById('sp-phone').value = ''; }
+            else { document.getElementById('reg-name').value = ''; document.getElementById('reg-phone').value = ''; document.getElementById('reg-email').value = ''; document.getElementById('reg-price').value = ''; }
+        }
+
+        function deleteCustomer(id) {
+            if(confirm("هل أنت متأكد من الحذف؟")) {
+                customers = customers.filter(c => c.id !== id);
+                saveToLocal();
+            }
+        }
+
+        function togglePay(id, status) {
+            const index = customers.findIndex(c => c.id === id);
+            customers[index].status = status;
+            saveToLocal();
+        }
+
+        function formatPhone(phone) {
+            let p = phone.replace(/\s+/g, '');
+            if(p.startsWith('0')) p = '964' + p.substring(1);
+            return p;
+        }
+
+        function openWhatsapp(id) {
+            const c = customers.find(x => x.id === id);
+            const phone = formatPhone(c.phone);
+            const msg = `*متجر CD*\n\nالاسم: ${c.name}\nنوع الاشتراك: ${c.type} (${c.service})\nتاريخ الانتهاء: ${c.end}\nالحالة: ${c.status === 'paid' ? 'تم الدفع ✅' : 'بانتظار الدفع ❌'}\nالمبلغ: ${c.price} ${c.price !== '-' ? 'دينار' : ''}\n\nشكراً لتعاملك معنا!\nInstagram: 8j_37\nWhatsApp: 07728257333`;
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`);
+        }
+
+        function exportImage(id) {
+            const c = customers.find(x => x.id === id);
+            const area = document.getElementById('capture-area');
+            const logoCont = document.getElementById('logo-container');
+            
+            // Handle Logo
+            logoCont.innerHTML = LOGO_DATA_URI ? `<img src="${LOGO_DATA_URI}" class="logo">` : '';
+
+            document.getElementById('export-content').innerHTML = `
+                <p><b>الاسم:</b> ${c.name}</p>
+                <p><b>الاشتراك:</b> ${c.type} (${c.service})</p>
+                <p><b>تاريخ البدء:</b> ${c.start}</p>
+                <p><b>تاريخ الانتهاء:</b> ${c.end}</p>
+                <p><b>المبلغ:</b> ${c.price} ${c.price !== '-' ? 'دينار' : ''}</p>
+                <p><b>حالة الدفع:</b> ${c.status === 'paid' ? 'تم الدفع ✅' : 'لم يتم الدفع'}</p>
+            `;
+
+            html2canvas(area).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `CD_Store_${c.name}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        }
+
+        function exportPDF() {
+            window.print();
+        }
+
+        function renderTable() {
+            const searchTerm = document.getElementById('search').value.toLowerCase();
+            const filterType = document.getElementById('filter-type').value;
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+
+            const filtered = customers.filter(c => {
+                const matchesSearch = c.name.toLowerCase().includes(searchTerm) || c.phone.includes(searchTerm) || c.email.toLowerCase().includes(searchTerm);
+                const matchesFilter = filterType === 'all' || c.type === filterType;
+                return matchesSearch && matchesFilter;
+            });
+
+            filtered.forEach(c => {
+                const isExpired = new Date(c.end) < new Date(getTodayStr());
+                let statusBadge = '';
+                if(isExpired) statusBadge = '<span class="badge badge-expired">منتهي ⏳</span>';
+                else if(c.status === 'paid') statusBadge = '<span class="badge badge-paid">مدفوع ✅</span>';
+                else statusBadge = '<span class="badge badge-unpaid">غير مدفوع ❌</span>';
+
+                const row = document.createElement('tr');
+                if(c.type === 'مشترك') row.style.backgroundColor = 'var(--special-gold)';
+
+                row.innerHTML = `
+                    <td><b>${c.type}</b><br><small>${c.service}</small></td>
+                    <td>${c.name}</td>
+                    <td>${c.phone}</td>
+                    <td>${c.email}</td>
+                    <td>${c.price} ${c.price !== '-' ? '<small>د.ع</small>' : ''}</td>
+                    <td><small>${c.start}</small></td>
+                    <td><small>${c.end}</small></td>
+                    <td>${statusBadge}</td>
+                    <td class="actions-cell">
+                        <button class="btn-sm bg-pay" onclick="togglePay('${c.id}', 'paid')">تم</button>
+                        <button class="btn-sm bg-delete" onclick="togglePay('${c.id}', 'unpaid')">X</button>
+                        <button class="btn-sm bg-whatsapp" onclick="openWhatsapp('${c.id}')">واتساب</button>
+                        <button class="btn-sm bg-image" onclick="exportImage('${c.id}')">صورة</button>
+                        <button class="btn-sm bg-delete" onclick="deleteCustomer('${c.id}')">حذف</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateStats() {
+            document.getElementById('total-customers').innerText = customers.length;
+            document.getElementById('total-paid').innerText = customers.filter(c => c.status === 'paid').length;
+            document.getElementById('total-unpaid').innerText = customers.filter(c => c.status === 'unpaid').length;
+            const expired = customers.filter(c => new Date(c.end) < new Date(getTodayStr())).length;
+            document.getElementById('total-expired').innerText = expired;
+        }
+
+        function exportCSV() {
+            let csv = 'النوع,الخدمة,الاسم,الهاتف,الايميل,المبلغ,البداية,النهاية,الحالة\n';
+            customers.forEach(c => {
+                csv += `${c.type},${c.service},${c.name},${c.phone},${c.email},${c.price},${c.start},${c.end},${c.status}\n`;
+            });
+            const blob = new Blob(["\ufeff" + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "customers_cd_store.csv";
+            link.click();
+        }
+
+        function deleteAll() {
+            if(confirm("تحذير: هل أنت متأكد من حذف جميع البيانات نهائياً؟")) {
+                customers = [];
+                saveToLocal();
+            }
+        }
+
+        // Run on load
+        updateStats();
+        renderTable();
+
+    </script>
+</body>
+</html>
